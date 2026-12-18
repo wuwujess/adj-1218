@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>形容詞子句闖關大挑戰</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入字體 (Noto Sans TC 與 Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 50%, #f3e8ff 100%);
+            min-height: 100vh;
+        }
+        /* 按鈕點擊回饋動畫 */
+        .btn-press {
+            transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .btn-press:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        /* 進場動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        /* 答對微彈跳 */
+        @keyframes popIn {
+            0% { transform: scale(0.95); }
+            60% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-sm">
+                    R
+                </div>
+                <span class="font-bold text-slate-800 text-base sm:text-lg tracking-tight">形容詞子句闖關</span>
+            </div>
+
+            <!-- 小抄提示按鈕（常駐） -->
+            <button id="toggleCheatSheetBtn" onclick="toggleCheatSheet()"
+                class="btn-press flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm border border-amber-300 shadow-sm cursor-pointer">
+                <span>💡</span>
+                <span>小抄提示</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 可開關的小抄提示面板 (Modal / Drawer) -->
+    <div id="cheatSheetModal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 px-4 bg-slate-900/40 backdrop-blur-xs" onclick="closeCheatSheetOnBackdrop(event)">
+        <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-amber-200 overflow-hidden animate-fade-in">
+            <div class="bg-amber-50 px-5 py-3.5 border-b border-amber-200 flex items-center justify-between">
+                <h2 class="font-black text-amber-900 text-lg flex items-center gap-2">
+                    <span>💡</span> 三大破關口訣（隨時偷看沒關係！）
+                </h2>
+                <button onclick="toggleCheatSheet()" class="w-8 h-8 rounded-lg hover:bg-amber-200/60 flex items-center justify-center text-amber-900 font-bold text-lg cursor-pointer" aria-label="關閉小抄">
+                    ✕
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3">
+                <!-- 口訣 1 -->
+                <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 flex items-start gap-3">
+                    <span class="shrink-0 w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">1</span>
+                    <div>
+                        <p class="font-bold text-indigo-950 text-base">看前面：選對關代</p>
+                        <p class="text-slate-700 text-sm sm:text-base mt-0.5 leading-relaxed">
+                            前面是<strong class="text-indigo-700">人</strong>用 <span class="px-1.5 py-0.5 bg-white rounded font-bold text-indigo-700 border border-indigo-200">who</span>；
+                            <strong class="text-emerald-700">動物／東西</strong>用 <span class="px-1.5 py-0.5 bg-white rounded font-bold text-emerald-700 border border-emerald-200">which</span>
+                            （<span class="font-bold text-slate-800">that</span> 人和物都行）
+                        </p>
+                    </div>
+                </div>
+                <!-- 口訣 2 -->
+                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-100 flex items-start gap-3">
+                    <span class="shrink-0 w-7 h-7 rounded-lg bg-rose-600 text-white font-bold flex items-center justify-center text-sm">2</span>
+                    <div>
+                        <p class="font-bold text-rose-950 text-base">刪重複：不要留多餘的字</p>
+                        <p class="text-slate-700 text-sm sm:text-base mt-0.5 leading-relaxed">
+                            合句後<strong class="text-rose-700">不可以</strong>重複留著 <span class="px-1.5 py-0.5 bg-white rounded font-bold text-rose-700 border border-rose-200 line-through">he / she / it / they</span>
+                        </p>
+                    </div>
+                </div>
+                <!-- 口訣 3 -->
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 flex items-start gap-3">
+                    <span class="shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">3</span>
+                    <div>
+                        <p class="font-bold text-emerald-950 text-base">看單複數：決定動詞</p>
+                        <p class="text-slate-700 text-sm sm:text-base mt-0.5 leading-relaxed">
+                            <strong class="text-emerald-700">前面的名詞</strong>決定後面用 <span class="px-1.5 py-0.5 bg-white rounded font-bold text-emerald-700 border border-emerald-200">is</span>（單數）還是 <span class="px-1.5 py-0.5 bg-white rounded font-bold text-emerald-700 border border-emerald-200">are</span>（複數）
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3 text-right border-t border-slate-100">
+                <button onclick="toggleCheatSheet()" class="btn-press px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+                    我知道了，繼續答題
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+        <!-- 畫面一：開始畫面 -->
+        <section id="startScreen" class="bg-white rounded-3xl shadow-xl border border-indigo-100 p-6 sm:p-10 text-center animate-fade-in">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-sm mb-4">
+                <span>🎯</span> 英語學習扶助．單機靜音版
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                形容詞子句<br class="sm:hidden">闖關大挑戰
+            </h1>
+            <p class="text-slate-600 text-base sm:text-lg mt-3 max-w-md mx-auto">
+                共有 3 個關卡、15 道題目。忘記規則時，隨時可以點右上角的「💡 小抄提示」喔！
+            </p>
+
+            <!-- 關卡預覽標籤 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7 text-left">
+                <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                    <div class="text-xs font-black text-indigo-600 uppercase tracking-wider">Level 1</div>
+                    <div class="font-bold text-slate-800 mt-0.5">選對關代</div>
+                    <div class="text-xs text-slate-500 mt-1">第 1～5 題</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-violet-50/70 border border-violet-100">
+                    <div class="text-xs font-black text-violet-600 uppercase tracking-wider">Level 2</div>
+                    <div class="font-bold text-slate-800 mt-0.5">抓出重複字</div>
+                    <div class="text-xs text-slate-500 mt-1">第 6～10 題</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                    <div class="text-xs font-black text-emerald-600 uppercase tracking-wider">Level 3</div>
+                    <div class="font-bold text-slate-800 mt-0.5">看前面決定動詞</div>
+                    <div class="text-xs text-slate-500 mt-1">第 11～15 題</div>
+                </div>
+            </div>
+
+            <!-- 選填姓名 -->
+            <div class="mt-7 max-w-xs mx-auto">
+                <label for="playerName" class="block text-sm font-bold text-slate-600 mb-1.5 text-left">你的名字（選填，不填也能玩）</label>
+                <input id="playerName" type="text" maxlength="12" placeholder="輸入綽號或座號..."
+                    class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-base font-medium transition-colors bg-slate-50 focus:bg-white">
+            </div>
+
+            <!-- 開始按鈕 -->
+            <button onclick="startGame(false)"
+                class="btn-press mt-6 w-full sm:w-auto sm:min-w-[240px] px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg shadow-lg shadow-indigo-200 cursor-pointer">
+                開始闖關 🚀
+            </button>
+        </section>
+
+        <!-- 畫面二：遊戲作答畫面 -->
+        <section id="quizScreen" class="hidden space-y-4 animate-fade-in">
+            <!-- 狀態列：題號、得分、連對 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-indigo-100 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span id="levelBadge" class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-xs sm:text-sm">
+                            第一關：選對關代
+                        </span>
+                        <span id="retryModeBadge" class="hidden px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">
+                            錯題重練
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3 text-sm font-bold">
+                        <span class="text-slate-600">題號 <span id="questionCounter" class="text-slate-900 font-black">1/15</span></span>
+                        <span class="text-indigo-700">得分 <span id="scoreDisplay" class="font-black">0</span></span>
+                        <span id="streakContainer" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-black">
+                            🔥 連對 <span id="streakDisplay">0</span>
+                        </span>
+                    </div>
+                </div>
+                <!-- 進度條 -->
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300" style="width: 6.6%"></div>
+                </div>
+            </div>
+
+            <!-- 題目卡片 -->
+            <div class="bg-white rounded-3xl shadow-xl border border-indigo-100 p-5 sm:p-8">
+                <div class="mb-6">
+                    <p id="questionPrompt" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-relaxed break-words">
+                        <!-- 題目由 JS 填入 -->
+                    </p>
+                </div>
+
+                <!-- 選項按鈕容器 -->
+                <div id="optionsContainer" class="grid grid-cols-1 gap-3">
+                    <!-- 選項由 JS 動態產生 -->
+                </div>
+
+                <!-- 回饋解析區（作答後顯示） -->
+                <div id="feedbackBox" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border-2 animate-pop">
+                    <div class="flex items-start gap-3">
+                        <span id="feedbackIcon" class="text-2xl shrink-0"></span>
+                        <div class="flex-1">
+                            <p id="feedbackTitle" class="font-black text-lg"></p>
+                            <p id="feedbackText" class="text-slate-700 font-medium text-base mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="nextBtn" onclick="nextQuestion()"
+                            class="btn-press px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-md cursor-pointer">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 畫面三：結算畫面 -->
+        <section id="resultScreen" class="hidden bg-white rounded-3xl shadow-xl border border-indigo-100 p-6 sm:p-10 text-center animate-fade-in">
+            <div id="resultEmoji" class="text-5xl mb-3">🎉</div>
+            <h2 id="resultHeading" class="text-2xl sm:text-3xl font-black text-slate-900">挑戰完成！</h2>
+            <p id="resultComment" class="text-slate-600 text-base sm:text-lg mt-2 font-medium"></p>
+
+            <!-- 分數數據卡 -->
+            <div class="grid grid-cols-3 gap-3 mt-7">
+                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-100">
+                    <div class="text-xs font-bold text-indigo-600">總得分</div>
+                    <div id="finalScore" class="text-2xl sm:text-3xl font-black text-indigo-900 mt-1">0</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                    <div class="text-xs font-bold text-emerald-600">答對題數</div>
+                    <div id="finalCorrect" class="text-2xl sm:text-3xl font-black text-emerald-900 mt-1">0/15</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+                    <div class="text-xs font-bold text-amber-600">最佳連對</div>
+                    <div id="finalBestStreak" class="text-2xl sm:text-3xl font-black text-amber-900 mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- 錯題回顧區（有錯題才顯示） -->
+            <div id="wrongReviewBox" class="hidden mt-7 text-left bg-rose-50/70 border border-rose-200 rounded-2xl p-4 sm:p-5">
+                <h3 class="font-black text-rose-900 text-base mb-2 flex items-center gap-1.5">
+                    <span>📌</span> 這次答錯的題目（<span id="wrongCount">0</span> 題）
+                </h3>
+                <ul id="wrongList" class="space-y-2 text-sm text-slate-700 max-h-48 overflow-y-auto pr-1">
+                    <!-- JS 填入錯題摘要 -->
+                </ul>
+            </div>
+
+            <!-- 操作按鈕 -->
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="retryWrongBtn" onclick="startGame(true)"
+                    class="hidden btn-press w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-base shadow-lg shadow-rose-200 cursor-pointer">
+                    只重練錯題 🔁
+                </button>
+                <button onclick="startGame(false)"
+                    class="btn-press w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base shadow-lg shadow-indigo-200 cursor-pointer">
+                    再玩一次 🔄
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full py-4 text-center text-xs text-slate-500">
+        國中英語學習扶助．靜音互動練習教材
+    </footer>
+
+    <script>
+        // 15 題完整題庫（循序漸進 3 關）
+        const ALL_QUESTIONS = [
+            // 第一關：選對關代 (1-5)
+            {
+                id: 1,
+                level: '第一關：選對關代',
+                prompt: 'I like the dog ___ is very cute.',
+                options: ['who', 'which', 'what', 'where'],
+                answer: 1, // B
+                explanation: '前面是 dog（動物），所以關係代名詞要選 which。'
+            },
+            {
+                id: 2,
+                level: '第一關：選對關代',
+                prompt: 'The boy ___ plays basketball is my brother.',
+                options: ['which', 'what', 'who', 'whose'],
+                answer: 2, // C
+                explanation: '前面是 boy（人），所以關係代名詞要選 who。'
+            },
+            {
+                id: 3,
+                level: '第一關：選對關代',
+                prompt: 'That is the cake ___ my mom made.',
+                options: ['who', 'which', 'he', 'she'],
+                answer: 1, // B
+                explanation: '前面是 cake（食物／東西），所以要選 which。'
+            },
+            {
+                id: 4,
+                level: '第一關：選對關代',
+                prompt: 'She is the teacher ___ helps me a lot.',
+                options: ['which', 'who', 'it', 'where'],
+                answer: 1, // B
+                explanation: '前面是 teacher（人），所以要選 who。'
+            },
+            {
+                id: 5,
+                level: '第一關：選對關代',
+                prompt: 'I have a book ___ is about cats.',
+                options: ['who', 'she', 'which', 'he'],
+                answer: 2, // C
+                explanation: '前面是 book（東西），所以要選 which。'
+            },
+
+            // 第二關：抓出重複字（選正確的合句）(6-10)
+            {
+                id: 6,
+                level: '第二關：抓出重複字',
+                prompt: '選出「正確」的合併句子：',
+                options: [
+                    'The girl who she is tall is Amy.',
+                    'The girl who is tall is Amy.',
+                    'The girl which is tall is Amy.',
+                    'The girl who is tall she is Amy.'
+                ],
+                answer: 1, // B
+                explanation: 'girl 是人用 who，而且後面的 she 重複了，必須刪掉！'
+            },
+            {
+                id: 7,
+                level: '第二關：抓出重複字',
+                prompt: '選出「正確」的合併句子：',
+                options: [
+                    'I like the cat which it sleeps a lot.',
+                    'I like the cat who sleeps a lot.',
+                    'I like the cat which sleeps a lot.',
+                    'I like the cat it which sleeps a lot.'
+                ],
+                answer: 2, // C
+                explanation: 'cat 是動物用 which，而且不能重複留著 it！'
+            },
+            {
+                id: 8,
+                level: '第二關：抓出重複字',
+                prompt: '選出「正確」的合併句子：',
+                options: [
+                    'The man who he wears a hat is Tom.',
+                    'The man which wears a hat is Tom.',
+                    'The man who wears a hat is Tom.',
+                    'The man who wears a hat he is Tom.'
+                ],
+                answer: 2, // C
+                explanation: 'man 是人用 who，重複的 he 要劃掉不留！'
+            },
+            {
+                id: 9,
+                level: '第二關：抓出重複字',
+                prompt: '選出「正確」的合併句子：',
+                options: [
+                    'This is the bike which I bought it yesterday.',
+                    'This is the bike who I bought yesterday.',
+                    'This is the bike which I bought yesterday.',
+                    'This is the bike it I bought yesterday.'
+                ],
+                answer: 2, // C
+                explanation: 'bike 是東西用 which，後面的 it 跟前面的 bike 重複，要刪掉！'
+            },
+            {
+                id: 10,
+                level: '第二關：抓出重複字',
+                prompt: '選出「正確」的合併句子：',
+                options: [
+                    'The students who they like music are happy.',
+                    'The students who like music are happy.',
+                    'The students which like music are happy.',
+                    'The students who like music they are happy.'
+                ],
+                answer: 1, // B
+                explanation: 'students 是人用 who，重複的 they 要刪掉才正確！'
+            },
+
+            // 第三關：看前面決定動詞 (11-15)
+            {
+                id: 11,
+                level: '第三關：看前面決定動詞',
+                prompt: 'The boy who ___ singing is Ken.',
+                options: ['are', 'am', 'is', 'be'],
+                answer: 2, // C
+                explanation: '前面是 The boy（單數），所以後面動詞要用 is。'
+            },
+            {
+                id: 12,
+                level: '第三關：看前面決定動詞',
+                prompt: 'The dogs which ___ running are cute.',
+                options: ['is', 'are', 'am', 'was'],
+                answer: 1, // B
+                explanation: '前面是 The dogs（複數，有加 s），所以動詞要用 are。'
+            },
+            {
+                id: 13,
+                level: '第三關：看前面決定動詞',
+                prompt: 'I know the girls who ___ playing tennis.',
+                options: ['is', 'am', 'are', 'has'],
+                answer: 2, // C
+                explanation: '前面是 the girls（複數），所以後面動詞要用 are。'
+            },
+            {
+                id: 14,
+                level: '第三關：看前面決定動詞',
+                prompt: 'The apple which ___ on the desk is red.',
+                options: ['are', 'am', 'be', 'is'],
+                answer: 3, // D
+                explanation: '前面是 The apple（單數），所以後面動詞要用 is。'
+            },
+            {
+                id: 15,
+                level: '第三關：看前面決定動詞',
+                prompt: 'The teachers who ___ kind are popular.',
+                options: ['is', 'are', 'am', 'do'],
+                answer: 1, // B
+                explanation: '前面是 The teachers（複數），所以後面動詞要用 are。'
+            }
+        ];
+
+        const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+        // 遊戲狀態變數
+        let currentQueue = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let wrongQuestions = [];
+        let isRetryMode = false;
+        let answered = false;
+
+        // 小抄開關功能
+        function toggleCheatSheet() {
+            const modal = document.getElementById('cheatSheetModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function closeCheatSheetOnBackdrop(event) {
+            if (event.target.id === 'cheatSheetModal') {
+                toggleCheatSheet();
+            }
+        }
+
+        // 開始或重玩遊戲
+        function startGame(retryOnly = false) {
+            isRetryMode = retryOnly;
+            currentQueue = retryOnly ? [...wrongQuestions] : [...ALL_QUESTIONS];
+            currentIndex = 0;
+            score = 0;
+            correctCount = 0;
+            streak = 0;
+            bestStreak = 0;
+            wrongQuestions = [];
+            answered = false;
+
+            // 切換畫面
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+
+            // 顯示或隱藏錯題重練標籤
+            const retryBadge = document.getElementById('retryModeBadge');
+            if (isRetryMode) {
+                retryBadge.classList.remove('hidden');
+            } else {
+                retryBadge.classList.add('hidden');
+            }
+
+            renderQuestion();
+        }
+
+        // 渲染目前題目
+        function renderQuestion() {
+            answered = false;
+            const q = currentQueue[currentIndex];
+            const total = currentQueue.length;
+
+            // 更新狀態列與進度條
+            document.getElementById('levelBadge').textContent = q.level;
+            document.getElementById('questionCounter').textContent = `${currentIndex + 1}/${total}`;
+            document.getElementById('scoreDisplay').textContent = score;
+
+            const streakContainer = document.getElementById('streakContainer');
+            if (streak >= 2) {
+                streakContainer.classList.remove('hidden');
+                streakContainer.classList.add('inline-flex');
+                document.getElementById('streakDisplay').textContent = streak;
+            } else {
+                streakContainer.classList.add('hidden');
+                streakContainer.classList.remove('inline-flex');
+            }
+
+            const progressPercent = ((currentIndex) / total) * 100;
+            document.getElementById('progressBar').style.width = `${Math.max(progressPercent, 5)}%`;
+
+            // 填入題幹
+            document.getElementById('questionPrompt').textContent = q.prompt;
+
+            // 隱藏回饋區
+            const feedbackBox = document.getElementById('feedbackBox');
+            feedbackBox.classList.add('hidden');
+
+            // 產生選項按鈕
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `opt-btn-${idx}`;
+                btn.onclick = () => selectAnswer(idx);
+                btn.className = 'btn-press w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 flex items-center gap-3.5 cursor-pointer transition-all';
+
+                const labelSpan = document.createElement('span');
+                labelSpan.id = `opt-label-${idx}`;
+                labelSpan.className = 'shrink-0 w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 font-black flex items-center justify-center text-base shadow-xs';
+                labelSpan.textContent = OPTION_LABELS[idx];
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'text-base sm:text-lg font-bold text-slate-800 break-words leading-snug';
+                textSpan.textContent = optText;
+
+                btn.appendChild(labelSpan);
+                btn.appendChild(textSpan);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // 選擇答案並給予即時回饋
+        function selectAnswer(selectedIdx) {
+            if (answered) return;
+            answered = true;
+
+            const q = currentQueue[currentIndex];
+            const isCorrect = selectedIdx === q.answer;
+
+            // 停用所有選項按鈕並標色
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                const label = document.getElementById(`opt-label-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('cursor-pointer', 'hover:bg-indigo-50', 'hover:border-indigo-300');
+
+                if (idx === q.answer) {
+                    // 正確答案永遠標綠
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-3.5 shadow-sm';
+                    label.className = 'shrink-0 w-9 h-9 rounded-xl bg-emerald-500 text-white font-black flex items-center justify-center text-base';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    // 選錯的選項標紅
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 flex items-center gap-3.5';
+                    label.className = 'shrink-0 w-9 h-9 rounded-xl bg-rose-500 text-white font-black flex items-center justify-center text-base';
+                } else {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/60 flex items-center gap-3.5 opacity-60';
+                }
+            });
+
+            // 計分與連對紀錄
+            if (isCorrect) {
+                correctCount++;
+                streak++;
+                if (streak > bestStreak) bestStreak = streak;
+                score += 10 + (streak >= 3 ? 2 : 0); // 連對 3 題以上加碼 2 分鼓勵
+            } else {
+                streak = 0;
+                wrongQuestions.push(q);
+            }
+
+            // 更新頂部數據
+            document.getElementById('scoreDisplay').textContent = score;
+            const progressPercent = ((currentIndex + 1) / currentQueue.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            // 顯示回饋解析區
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+            const nextBtn = document.getElementById('nextBtn');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                feedbackIcon.textContent = '✅';
+                feedbackTitle.textContent = streak >= 3 ? `答對了！連對 ${streak} 題（+12 分）` : '答對了！（+10 分）';
+                feedbackTitle.className = 'font-black text-lg text-emerald-800';
+            } else {
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300');
+                feedbackIcon.textContent = '❌';
+                feedbackTitle.textContent = `這題可惜了，正解是 (${OPTION_LABELS[q.answer]})`;
+                feedbackTitle.className = 'font-black text-lg text-rose-800';
+            }
+
+            feedbackText.textContent = q.explanation;
+            nextBtn.textContent = (currentIndex === currentQueue.length - 1) ? '看成績結算 🏆' : '下一題 →';
+        }
+
+        // 前往下一題或結算
+        function nextQuestion() {
+            if (currentIndex < currentQueue.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 顯示結算畫面
+        function showResult() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const total = currentQueue.length;
+            const ratio = correctCount / total;
+            const nameInput = document.getElementById('playerName').value.trim();
+            const greetingName = nameInput ? `${nameInput}，` : '';
+
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalCorrect').textContent = `${correctCount}/${total}`;
+            document.getElementById('finalBestStreak').textContent = bestStreak;
+
+            const emojiEl = document.getElementById('resultEmoji');
+            const headingEl = document.getElementById('resultHeading');
+            const commentEl = document.getElementById('resultComment');
+
+            if (ratio === 1) {
+                emojiEl.textContent = '🏆';
+                headingEl.textContent = '太神啦！全部答對！';
+                commentEl.textContent = `${greetingName}你已經完全掌握形容詞子句的三大口訣了，給自己一個大大的讚！`;
+            } else if (ratio >= 0.7) {
+                emojiEl.textContent = '🎉';
+                headingEl.textContent = '表現超棒！';
+                commentEl.textContent = `${greetingName}觀念很穩喔！把錯的那幾題再點一次「只重練錯題」，馬上就滿分啦！`;
+            } else {
+                emojiEl.textContent = '💪';
+                headingEl.textContent = '完成挑戰，很棒的開始！';
+                commentEl.textContent = `${greetingName}答錯沒關係，邊看「💡 小抄提示」邊按「只重練錯題」，很快就會變順手！`;
+            }
+
+            // 錯題清單與重練按鈕
+            const wrongReviewBox = document.getElementById('wrongReviewBox');
+            const wrongList = document.getElementById('wrongList');
+            const retryWrongBtn = document.getElementById('retryWrongBtn');
+
+            if (wrongQuestions.length > 0) {
+                wrongReviewBox.classList.remove('hidden');
+                retryWrongBtn.classList.remove('hidden');
+                document.getElementById('wrongCount').textContent = wrongQuestions.length;
+                wrongList.innerHTML = '';
+
+                wrongQuestions.forEach((wq) => {
+                    const li = document.createElement('li');
+                    li.className = 'p-2.5 rounded-xl bg-white border border-rose-100';
+                    li.innerHTML = `<span class="font-bold text-slate-800">${wq.prompt}</span><br><span class="text-rose-700 text-xs font-bold">正解：(${OPTION_LABELS[wq.answer]}) ${wq.options[wq.answer]}</span>`;
+                    wrongList.appendChild(li);
+                });
+            } else {
+                wrongReviewBox.classList.add('hidden');
+                retryWrongBtn.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
